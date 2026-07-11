@@ -1,0 +1,6 @@
+# TODO: the Ingress.
+#
+# Expose the web Service to the outside world over TLS:
+#   - an Ingress resource
+#   - a spec.tls block referencing a secretName (.Values.ingress.tlsSecret)
+#   - a rule routing / to the web Service on port 80

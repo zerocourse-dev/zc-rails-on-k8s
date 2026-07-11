@@ -1,0 +1,6 @@
+# TODO: the Sidekiq worker tier.
+#
+# A Deployment that runs your Sidekiq workers:
+#   - label everything app.kubernetes.io/component: worker
+#   - wire REDIS_URL and DATABASE_URL via env (point at the redis/postgres Services)
+#   - resource requests and limits

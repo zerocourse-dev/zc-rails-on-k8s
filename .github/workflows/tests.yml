@@ -1,0 +1,49 @@
+name: Tests
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v3.16.3
+
+      - name: helm lint
+        run: helm lint chart
+
+      - name: Create kind cluster
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: zc
+          wait: 120s
+
+      - name: Install the chart
+        # The chart install may legitimately fail on the skeleton (missing
+        # workloads). Don't let that abort the job — the verifier is what
+        # reports pass/fail, and it must always run.
+        run: |
+          kubectl create namespace zc || true
+          helm install zc ./chart --namespace zc --wait --timeout 300s || \
+            echo "helm install did not fully converge; the verifier will report which requirements are unmet"
+
+      - name: Show cluster state (debugging)
+        if: always()
+        run: |
+          kubectl -n zc get all || true
+          kubectl -n zc get ingress || true
+
+      - name: Verify the deployment
+        if: always()
+        run: bash scripts/verify.sh
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: test-results.json

@@ -1,0 +1,9 @@
+# TODO: PostgreSQL as a StatefulSet.
+#
+# PostgreSQL is stateful — it must NOT be a Deployment. Write a StatefulSet:
+#   - label everything app.kubernetes.io/component: postgres
+#   - a volumeClaimTemplates entry so data survives pod restarts
+#   - a serviceName pointing at a (headless) Service you also declare
+#   - POSTGRES_PASSWORD from a Secret, POSTGRES_DB, and a pg_isready probe
+#
+# Also declare a Service (component: postgres) so the app can reach it.

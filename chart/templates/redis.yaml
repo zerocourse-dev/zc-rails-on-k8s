@@ -1,0 +1,6 @@
+# TODO: Redis.
+#
+# A single-replica Deployment is fine (Redis here is a cache/queue broker).
+#   - label everything app.kubernetes.io/component: redis
+#   - a Service (component: redis) on port 6379
+#   - a readiness probe (redis-cli ping)

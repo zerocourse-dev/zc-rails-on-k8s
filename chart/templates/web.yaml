@@ -1,0 +1,55 @@
+# TODO: the web tier.
+#
+# Make this Deployment production-grade:
+#   - .Values.web.replicas (3) replicas, not 1
+#   - a RollingUpdate strategy (maxUnavailable: 0 keeps the site up)
+#   - readiness AND liveness probes on the container (httpGet on the http port)
+#   - resource requests AND limits (see .Values.web.resources)
+#
+# The Service is provided. Keep the app.kubernetes.io/component: web label
+# on the Deployment, its pod template, and the Service — the grader selects
+# workloads by that label.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "zc.fullname" . }}-web
+  labels:
+    {{- include "zc.labels" . | nindent 4 }}
+    app.kubernetes.io/component: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: web
+  template:
+    metadata:
+      labels:
+        {{- include "zc.labels" . | nindent 8 }}
+        app.kubernetes.io/component: web
+    spec:
+      containers:
+        - name: web
+          image: {{ .Values.web.image }}
+          args:
+            {{- toYaml .Values.web.args | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.web.port }}
+          # TODO: add readinessProbe, livenessProbe, and resources here.
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "zc.fullname" . }}-web
+  labels:
+    {{- include "zc.labels" . | nindent 4 }}
+    app.kubernetes.io/component: web
+spec:
+  selector:
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
